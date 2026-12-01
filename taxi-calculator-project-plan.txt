@@ -1,0 +1,148 @@
+TAXI CALCULATOR APP PROJECT PLAN
+================================
+
+Project name: Cusco Taxi Fare Calculator
+Owner: Personal use / driver tool
+Goal: Build a simple app to estimate taxi fares in Cusco based on distance, terrain, waiting time, and fuel cost.
+
+1. MAIN IDEA
+- A driver can quickly calculate a fair price before accepting a ride.
+- The app should work on mobile and be easy to use while driving.
+- The app should support local Cusco conditions such as steep hills, altitude, difficult terrain, and higher fuel costs.
+
+2. CORE FEATURES (MVP)
+- Driver login / account access
+- Phone number as main login method
+- WhatsApp verification first
+- Email verification fallback if user does not have WhatsApp
+- Fare calculator form
+- Distance-based fare calculation
+- Terrain surcharge for steep hills and rough roads
+- Waiting time charge
+- Night surcharge option
+- Airport or long-distance surcharge option
+- Fare summary with a breakdown in soles (S/)
+- Save recent trips
+- Edit rate settings manually
+- Mobile-friendly UI
+
+3. FARE LOGIC
+The fare should not be based only on distance.
+Recommended formula:
+
+Total Fare = Base Fare + Distance Charge + Terrain Surcharge + Waiting Charge + Fuel Adjustment + Extras
+
+Important factors:
+- Base fare for pickup
+- Flat route rate
+- Moderate hill rate multiplier
+- Steep hill / difficult route multiplier
+- Fuel cost adjustment
+- Longer travel or remote area surcharge
+- Waiting time in minutes
+- Night trip or airport charge
+
+Suggested terrain levels:
+- Flat route: 1.0x
+- Mild slope: 1.2x
+- Steep hill: 1.4x - 1.7x
+- Very difficult route: 1.8x+
+
+4. MAPS / LOCATION
+We need distance and route logic for a more realistic estimate.
+Recommended options:
+- Mapbox for route distance and map integration
+- Google Maps as a backup alternative
+- Manual route distance override if needed
+
+For MVP, we can start with:
+- manual distance input
+- optional map route integration later
+
+5. AUTHENTICATION PLAN
+Login flow:
+1. User enters phone number
+2. App sends verification via WhatsApp if available
+3. If WhatsApp is not available or fails, use email verification or SMS fallback
+4. User confirms code
+5. User enters email for account recovery and confirmation
+6. Account is verified and session is created
+
+This design avoids locking out users who do not use WhatsApp.
+
+6. TECH STACK RECOMMENDATION
+Best stack for this project:
+- Laravel (backend)
+- Bootstrap 5 (UI)
+- MySQL (database)
+- Session-based authentication
+- Optional Mapbox API integration later
+
+Why this stack:
+- fast to build
+- works well with local PHP/XAMPP setup
+- built-in auth features and session support
+- easy to build a practical dashboard and fare tools
+
+7. PROJECT STRUCTURE
+- app/
+- routes/
+- resources/views/
+- public/
+- database/migrations/
+- app/Models/
+- app/Http/Controllers/
+- .env for local settings
+
+8. MVP UI SCREEN FLOW
+- Login screen
+- Phone verification screen
+- Email confirmation step
+- Dashboard home
+- Fare calculator form
+- Calculated total and summary
+- Rate settings panel
+- Recent trips screen
+
+9. MVP PRIORITIES
+Phase 1:
+- login with phone + verification flow
+- basic dashboard
+- fare calculator
+- terrain factor selection
+- rate settings editor
+
+Phase 2:
+- route map integration
+- more exact fare logic
+- trip history
+- export / print summary
+
+Phase 3:
+- advanced town zones and route categories
+- more polished driver experience
+- deployment and production setup
+
+10. SUCCESS CRITERIA
+The app is successful when:
+- a driver can sign in quickly
+- the app calculates a realistic Cusco fare
+- steep hill and difficult route costs are reflected
+- the total fare can be explained with a simple breakdown
+- the app is mobile-friendly and easy to use on the go
+
+11. NEXT ACTIONS
+- Set up Laravel + Bootstrap project structure
+- Create login pages
+- Build fare calculator logic
+- Add terrain multiplier options
+- Add session-based auth
+- Test locally in browser
+
+Notes:
+- This app is intended for personal use first.
+- We should keep the logic adjustable so rates can be changed easily later.
+- We should keep the design simple and fast, not overly complicated.
+
+Status: Planning stage complete.
+Next step: Build the basic project skeleton and login screen.

@@ -1,0 +1,21 @@
+{
+  "token": {
+    "name": "ALTOQUE",
+    "symbol": "ATQ",
+    "network": "devnet",
+    "mintAddress": "DPpkQsHarkEAxaeMocvUsRLt9sdTkVADF9L7tcnXdneQ",
+    "tokenAccount": "49BWRagL39UCJzm1huge6oW8e9kigSdJrss1QmjuSDXo",
+    "decimals": 9,
+    "totalSupply": 10000000,
+    "priceUsd": 0,
+    "createdAt": "2026-11-08T20:57:39.571Z",
+    "rpcUrl": "https://api.devnet.solana.com",
+    "websocketUrl": "wss://api.devnet.solana.com/"
+  },
+  "instructions": {
+    "step1": "Mint Address is the token identity — use this for token operations",
+    "step2": "Token Account holds your ATQ supply — use this for transfers",
+    "step3": "Integration: Add these to .env and database configuration",
+    "step4": "Test transfers with: spl-token transfer <TOKEN_ACCOUNT> <AMOUNT> <RECIPIENT>"
+  }
+}

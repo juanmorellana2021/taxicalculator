@@ -1,0 +1,20 @@
+.secure
+.xai.secure
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+*.pem
+*.key
+*.p12
+deploy-google.b64
+deployment
+laravel-backend/deploy-script.txt
+
+# Dependencies and local build artifacts
+node_modules/
+deploy-google.tar

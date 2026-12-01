@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AlToque</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+    <link rel="stylesheet" href="styles.css?v=settings-compact-5" />
+  </head>
+  <body>
+    <div class="container-fluid app-shell py-2 px-2 px-md-3">
+      <div id="authView" class="row justify-content-center d-none">
+        <div class="col-lg-5 col-md-7">
+          <div class="card shadow-sm border-0 auth-card">
+            <div class="card-body p-4 p-md-5">
+              <div class="text-center mb-4">
+                <div class="brand-badge">T</div>
+                <h1 class="h3 mb-1">AlToque</h1>
+                <p class="text-muted mb-0">Calculadora de tarifa para conductor</p>
+              </div>
+
+              <form id="loginForm">
+                <div class="mb-3" id="phoneField">
+                  <label for="phoneInput" class="form-label">Número de teléfono</label>
+                  <input
+                    type="tel"
+                    id="phoneInput"
+                    class="form-control form-control-lg"
+                    placeholder="+51 987 654 321"
+                    required
+                  />
+                </div>
+
+                <div class="mb-3 d-none" id="emailField">
+                  <label for="emailInput" class="form-label">Correo electrónico</label>
+                  <input
+                    type="email"
+                    id="emailInput"
+                    class="form-control form-control-lg"
+                    placeholder="conductor@email.com"
+                  />
+                </div>
+
+                <div class="alert alert-light border small" id="authMessage" role="alert">
+                  Enviaremos el código al número de WhatsApp indicado.
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg w-100 mb-2" id="sendCodeBtn">
+                  Enviar verificación
+                </button>
+                <button type="button" class="btn btn-link btn-sm p-0" id="authChannelToggle">
+                  Ingresar con correo
+                </button>
+                <button type="button" class="btn btn-link btn-sm p-0 ms-3" id="hideLoginBtn">
+                  Volver al viaje
+                </button>
+              </form>
+
+              <div class="verification-box d-none" id="verificationBox">
+                <label for="codeInput" class="form-label">Ingresa el código de verificación</label>
+                <div class="input-group mb-3">
+                  <input
+                    id="codeInput"
+                    type="text"
+                    class="form-control form-control-lg"
+                    placeholder="123456"
+                    maxlength="6"
+                  />
+                  <button class="btn btn-outline-secondary" id="verifyBtn" type="button">
+                    Verificar
+                  </button>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <main id="appView" class="driver-app">
+        <nav id="topBar" class="app-topbar">
+          <div class="brand-lockup">
+            <svg class="brand-mark" viewBox="0 0 56 60" aria-hidden="true" focusable="false">
+              <path class="brand-pin" d="M28 58C22.5 49 6 35 6 23a22 22 0 1 1 44 0c0 12-16.5 26-22 35Z" />
+              <circle class="brand-pin-center" cx="28" cy="23" r="18.2" />
+              <path class="brand-taxi-sign" d="M23.5 15v-2.2c0-.9.7-1.6 1.6-1.6h5.8c.9 0 1.6.7 1.6 1.6V15Z" />
+              <path class="brand-car" d="m15.5 29 2.4-8.1a4.1 4.1 0 0 1 3.9-2.9h12.4a4.1 4.1 0 0 1 3.9 2.9l2.4 8.1v7a2.5 2.5 0 0 1-2.5 2.5h-1.7v-2H19.7v2H18a2.5 2.5 0 0 1-2.5-2.5Z" />
+              <path class="brand-car-window" d="m20.1 27 1.5-5a2.4 2.4 0 0 1 2.3-1.7h8.2a2.4 2.4 0 0 1 2.3 1.7l1.5 5Z" />
+              <path class="brand-car-divider" d="M28 20.5V27" />
+              <path class="brand-car-grille" d="M24.5 31.5h7" />
+              <circle class="brand-car-light" cx="18.5" cy="30.5" r="1.4" />
+              <circle class="brand-car-light" cx="37.5" cy="30.5" r="1.4" />
+              <path class="brand-car-wheel" d="M16 33h2v4h-2zm20 0h2v4h-2z" />
+            </svg>
+            <span class="brand-copy">
+              <span class="brand-title">Al<strong>Toque</strong></span>
+              <span class="brand-subtitle">Tu taxi, más cerca</span>
+            </span>
+          </div>
+          <div class="topbar-actions">
+            <div class="dropdown">
+              <button class="btn settings-trigger" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                <i class="bi bi-gear-fill" aria-hidden="true"></i>
+                <span>Ajustes</span>
+              </button>
+              <div class="dropdown-menu dropdown-menu-end settings-menu p-2">
+                <form id="pricingSettingsForm">
+                  <h2 class="h6 mb-2">Tarifas y cálculo</h2>
+                  <div class="settings-list">
+                    <div class="setting-item" data-setting-item="baseFare">
+                      <div class="setting-summary">
+                        <span class="setting-label">Base</span>
+                        <strong class="setting-value" data-setting-value="baseFare">S/ 8.00</strong>
+                        <button class="btn btn-link btn-sm setting-edit-btn" type="button" data-setting-edit="baseFare" data-setting-label="Base" aria-label="Editar Base" aria-expanded="false"><i class="bi bi-pencil" aria-hidden="true"></i><span class="visually-hidden">Editar</span></button>
+                      </div>
+                      <div class="setting-editor d-none"><label for="baseFare" class="visually-hidden">Base (S/)</label><input id="baseFare" type="number" step="0.1" min="0" class="form-control" value="8" /></div>
+                    </div>
+                    <div class="setting-item" data-setting-item="perKmRate">
+                      <div class="setting-summary">
+                        <span class="setting-label">Por km</span>
+                        <strong class="setting-value" data-setting-value="perKmRate">S/ 3.50</strong>
+                        <button class="btn btn-link btn-sm setting-edit-btn" type="button" data-setting-edit="perKmRate" data-setting-label="Por km" aria-label="Editar por km" aria-expanded="false"><i class="bi bi-pencil" aria-hidden="true"></i><span class="visually-hidden">Editar</span></button>
+                      </div>
+                      <div class="setting-editor d-none"><label for="perKmRate" class="visually-hidden">Por km (S/)</label><input id="perKmRate" type="number" step="0.1" min="0" class="form-control" value="3.5" /></div>
+                    </div>
+                    <div class="setting-item" data-setting-item="waitingRate">
+                      <div class="setting-summary">
+                        <span class="setting-label">Espera/min</span>
+                        <strong class="setting-value" data-setting-value="waitingRate">S/ 0.80</strong>
+                        <button class="btn btn-link btn-sm setting-edit-btn" type="button" data-setting-edit="waitingRate" data-setting-label="Espera por minuto" aria-label="Editar espera por minuto" aria-expanded="false"><i class="bi bi-pencil" aria-hidden="true"></i><span class="visually-hidden">Editar</span></button>
+                      </div>
+                      <div class="setting-editor d-none"><label for="waitingRate" class="visually-hidden">Espera/min (S/)</label><input id="waitingRate" type="number" step="0.1" min="0" class="form-control" value="0.8" /></div>
+                    </div>
+                    <div class="setting-item" data-setting-item="airportFee">
+                      <div class="setting-summary">
+                        <span class="setting-label">Extra aeropuerto</span>
+                        <strong class="setting-value" data-setting-value="airportFee">S/ 10.00</strong>
+                        <button class="btn btn-link btn-sm setting-edit-btn" type="button" data-setting-edit="airportFee" data-setting-label="Extra aeropuerto" aria-label="Editar extra aeropuerto" aria-expanded="false"><i class="bi bi-pencil" aria-hidden="true"></i><span class="visually-hidden">Editar</span></button>
+                      </div>
+                      <div class="setting-editor d-none"><label for="airportFee" class="visually-hidden">Extra aeropuerto (S/)</label><input id="airportFee" type="number" step="0.1" min="0" class="form-control" value="10" /></div>
+                    </div>
+                    <div class="setting-item" data-setting-item="terrainFactor">
+                      <div class="setting-summary">
+                        <span class="setting-label">Terreno</span>
+                        <strong class="setting-value" data-setting-value="terrainFactor">Cuesta empinada</strong>
+                        <button class="btn btn-link btn-sm setting-edit-btn" type="button" data-setting-edit="terrainFactor" data-setting-label="Terreno" aria-label="Editar terreno" aria-expanded="false"><i class="bi bi-pencil" aria-hidden="true"></i><span class="visually-hidden">Editar</span></button>
+                      </div>
+                      <div class="setting-editor d-none"><label for="terrain" class="visually-hidden">Terreno</label><select id="terrain" class="form-select"><option value="1">Plano</option><option value="1.2">Pendiente moderada</option><option value="1.5" selected>Cuesta empinada</option><option value="1.8">Ruta muy difícil</option></select></div>
+                    </div>
+                    <div class="setting-item" data-setting-item="tripType">
+                      <div class="setting-summary">
+                        <span class="setting-label">Tipo de viaje</span>
+                        <strong class="setting-value" data-setting-value="tripType">Estándar</strong>
+                        <button class="btn btn-link btn-sm setting-edit-btn" type="button" data-setting-edit="tripType" data-setting-label="Tipo de viaje" aria-label="Editar tipo de viaje" aria-expanded="false"><i class="bi bi-pencil" aria-hidden="true"></i><span class="visually-hidden">Editar</span></button>
+                      </div>
+                      <div class="setting-editor d-none"><label for="tripType" class="visually-hidden">Tipo de viaje</label><select id="tripType" class="form-select"><option value="standard">Estándar</option><option value="airport">Aeropuerto</option><option value="night">Nocturno</option><option value="long">Ruta larga</option></select></div>
+                    </div>
+                    <div class="setting-item" data-setting-item="fuelFactor">
+                      <div class="setting-summary">
+                        <span class="setting-label">Combustible</span>
+                        <strong class="setting-value" data-setting-value="fuelFactor">1.15×</strong>
+                        <button class="btn btn-link btn-sm setting-edit-btn" type="button" data-setting-edit="fuelFactor" data-setting-label="Combustible" aria-label="Editar combustible" aria-expanded="false"><i class="bi bi-pencil" aria-hidden="true"></i><span class="visually-hidden">Editar</span></button>
+                      </div>
+                      <div class="setting-editor d-none"><label for="fuelFactor" class="visually-hidden">Combustible</label><input id="fuelFactor" type="number" step="0.05" min="0" value="1.15" class="form-control" /></div>
+                    </div>
+                    <div class="setting-item" data-setting-item="nightMultiplier">
+                      <div class="setting-summary">
+                        <span class="setting-label">Multiplicador nocturno</span>
+                        <strong class="setting-value" data-setting-value="nightMultiplier">1.20×</strong>
+                        <button class="btn btn-link btn-sm setting-edit-btn" type="button" data-setting-edit="nightMultiplier" data-setting-label="Multiplicador nocturno" aria-label="Editar multiplicador nocturno" aria-expanded="false"><i class="bi bi-pencil" aria-hidden="true"></i><span class="visually-hidden">Editar</span></button>
+                      </div>
+                      <div class="setting-editor d-none"><label for="nightMultiplier" class="visually-hidden">Multiplicador nocturno</label><input id="nightMultiplier" type="number" step="0.05" min="1" value="1.2" class="form-control" /></div>
+                    </div>
+                    <div class="setting-item" data-setting-item="waitingMinutes">
+                      <div class="setting-summary">
+                        <span class="setting-label">Espera</span>
+                        <strong class="setting-value" data-setting-value="waitingMinutes">0 min</strong>
+                        <button class="btn btn-link btn-sm setting-edit-btn" type="button" data-setting-edit="waitingMinutes" data-setting-label="Espera" aria-label="Editar espera" aria-expanded="false"><i class="bi bi-pencil" aria-hidden="true"></i><span class="visually-hidden">Editar</span></button>
+                      </div>
+                      <div class="setting-editor d-none"><label for="waitingMinutes" class="visually-hidden">Espera (min)</label><input id="waitingMinutes" type="number" min="0" value="0" class="form-control" /></div>
+                    </div>
+                  </div>
+                  <button id="recalculateFareBtn" type="button" class="btn btn-primary w-100 mt-2">Calcular tarifa</button>
+                  <button id="saveRatesBtn" type="button" class="btn btn-link btn-sm w-100 mt-0">Guardar ajustes</button>
+                </form>
+                <hr class="my-1" />
+                <button id="showLoginBtn" class="btn btn-outline-secondary btn-sm w-100" type="button">Ingresar a cuenta</button>
+              </div>
+            </div>
+          </div>
+        </nav>
+
+        <section id="tripPlanner" class="trip-planner" aria-labelledby="tripHeading">
+          <div class="trip-heading">
+            <p class="eyebrow mb-1">MODO TAXI · CUSCO</p>
+            <h1 id="tripHeading" class="h3 mb-1">Nuevo viaje</h1>
+            <p class="text-muted mb-0">Tu ubicación es el punto de partida.</p>
+          </div>
+
+          <div class="trip-layout">
+            <form id="routeForm" class="route-form">
+              <input id="distance" type="hidden" value="" />
+              <div class="route-fields">
+                <div class="route-field pickup-field d-none d-md-block">
+                  <span class="route-point pickup-point" aria-hidden="true"><i class="bi bi-geo-alt-fill"></i></span>
+                  <label for="originInput" class="form-label">Punto de partida</label>
+                  <input
+                    id="originInput"
+                    class="form-control"
+                    type="text"
+                    placeholder="Esperando ubicación..."
+                    autocomplete="street-address"
+                    readonly
+                  />
+                </div>
+
+                <div class="route-field destination-field">
+                  <span class="route-point destination-point" aria-hidden="true"><i class="bi bi-geo-alt-fill"></i></span>
+                  <div class="destination-label-row">
+                    <label for="destinationInput" class="form-label">Destino del cliente</label>
+                    <button class="btn btn-link btn-sm px-0 origin-toggle" id="useLocationBtn" type="button">
+                      <i class="bi bi-arrow-down-up" aria-hidden="true"></i>
+                      Cambiar origen
+                    </button>
+                  </div>
+                  <div class="destination-search">
+                    <div class="destination-search-control">
+                      <input
+                        id="destinationInput"
+                        class="form-control"
+                        type="text"
+                        placeholder="Busca una dirección o lugar"
+                        autocomplete="off"
+                        role="combobox"
+                        aria-autocomplete="list"
+                        aria-expanded="false"
+                        aria-controls="destinationSuggestions"
+                        aria-haspopup="listbox"
+                        required
+                      />
+                      <button id="destinationVoiceBtn" class="destination-voice-btn" type="button" aria-label="Buscar destino por voz" title="Buscar destino por voz" aria-pressed="false">
+                        <i class="bi bi-mic-fill" aria-hidden="true"></i>
+                      </button>
+                    </div>
+                    <div id="destinationSuggestions" class="destination-suggestions d-none" role="listbox" aria-label="Destinos cercanos"></div>
+                    <div id="destinationAttribution" class="destination-attribution d-none"></div>
+                  </div>
+                  <p id="destinationVoiceStatus" class="destination-voice-status" role="status" aria-live="polite"></p>
+                  <div id="destinationSelectedDetail" class="destination-selected-detail d-none" aria-live="polite"></div>
+                </div>
+              </div>
+
+              <button id="routeButton" class="btn btn-primary w-100 mt-1 py-2" type="submit">
+                <i class="bi bi-sign-turn-right me-2" aria-hidden="true"></i>
+                Calcular tarifa
+              </button>
+              <p id="routeStatus" class="route-status small mt-2 mb-0" role="status" aria-live="polite">
+                Obteniendo ubicación actual...
+              </p>
+            </form>
+
+            <div id="tripMapStage" class="trip-map-stage">
+              <div id="routeMap" class="route-map" role="application" aria-label="Mapa de la ruta"></div>
+              <div class="map-status-chip"><span id="locationBadge" class="location-badge">Buscando ubicación</span></div>
+              <button id="centerLocationBtn" class="btn btn-light map-center-btn" type="button" aria-label="Centrar en mi ubicación" title="Centrar en mi ubicación">
+                <i class="bi bi-crosshair2" aria-hidden="true"></i>
+              </button>
+              <div id="tripNavOverlay" class="trip-nav-overlay d-none">
+                <div class="trip-nav-card">
+                  <div>
+                    <span class="active-trip-label">VIAJE EN CURSO</span>
+                    <strong id="activeTripDestination">Destino</strong>
+                  </div>
+                  <button id="endTripBtn" class="btn btn-danger" type="button">Finalizar viaje</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="fareReview" class="fare-review d-none" aria-labelledby="fareReviewHeading">
+          <button id="tripDetailsToggleBtn" class="btn btn-light trip-details-toggle trip-details-toggle-expanded d-flex align-items-center justify-content-center position-absolute top-0 start-50 translate-middle-x" type="button" aria-label="Ocultar tarifa y destino" title="Ocultar tarifa y destino" aria-controls="routeForm fareReview" aria-expanded="true">
+            <span class="trip-details-grabber" aria-hidden="true"></span>
+            <i class="bi bi-chevron-down d-none d-md-inline" aria-hidden="true"></i>
+            <span class="trip-details-toggle-label d-none d-md-inline">Ocultar</span>
+          </button>
+          <div class="review-topline">
+            <div>
+              <p class="eyebrow mb-1">PASO 2 · PROPUESTA PARA EL CLIENTE</p>
+              <h2 id="fareReviewHeading" class="h4 mb-0">Resumen de tarifa</h2>
+            </div>
+            <button id="editTripBtn" class="btn btn-outline-secondary btn-sm" type="button">Editar viaje</button>
+          </div>
+
+          <div id="routeSummary" class="route-summary d-none" aria-live="polite">
+            <span><strong><span id="routeDistance">0.00</span> km</strong></span>
+            <span id="routeDuration">0 min estimados</span>
+          </div>
+
+          <div class="review-price-block">
+            <span class="currency-badge" aria-hidden="true">S/</span>
+            <span class="fare-label">Tarifa sugerida</span>
+            <strong id="totalFare">S/ 0.00</strong>
+          </div>
+
+          <details class="fare-details">
+            <summary>Ver desglose de tarifa</summary>
+            <ul class="fare-breakdown">
+              <li><span>Base</span><strong id="baseResult">S/ 0.00</strong></li>
+              <li><span>Distancia y combustible</span><strong id="distanceResult">S/ 0.00</strong></li>
+              <li><span>Recargo por terreno</span><strong id="terrainResult">S/ 0.00</strong></li>
+              <li><span>Tiempo de espera</span><strong id="waitingResult">S/ 0.00</strong></li>
+              <li><span>Ajustes del viaje</span><strong id="extraResult">S/ 0.00</strong></li>
+            </ul>
+          </details>
+
+          <button id="startTripBtn" class="btn btn-primary btn-lg w-100" type="button">
+            Cliente aceptó · Iniciar viaje
+          </button>
+          <p class="small text-muted text-center mt-2 mb-0">Confirma con el cliente antes de iniciar.</p>
+        </section>
+      </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <script src="script.js?v=settings-compact-5"></script>
+  </body>
+</html>

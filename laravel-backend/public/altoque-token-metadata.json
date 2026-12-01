@@ -1,0 +1,17 @@
+{
+  "name": "ALTOQUE",
+  "symbol": "ATQ",
+  "description": "ALTOQUE is a taxi ride game token.",
+  "image": "https://altoquetaxi.com/altoquelogo.jpg",
+  "external_url": "https://altoquetaxi.com",
+  "attributes": [],
+  "properties": {
+    "category": "image",
+    "files": [
+      {
+        "uri": "https://altoquetaxi.com/altoquelogo.jpg",
+        "type": "image/jpeg"
+      }
+    ]
+  }
+}
