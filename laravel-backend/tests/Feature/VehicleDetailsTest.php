@@ -86,6 +86,7 @@ class VehicleDetailsTest extends TestCase
     public function test_vehicle_is_visible_to_assigned_passenger_and_admin_only(): void
     {
         $driver = User::factory()->create(['role' => 'driver']);
+        $this->submitLicense($driver);
         $driver->driverSettings()->create($this->vehicleData() + [
             'is_available' => true, 'current_latitude' => -13.517,
             'current_longitude' => -71.978, 'location_updated_at' => now(),
@@ -109,6 +110,7 @@ class VehicleDetailsTest extends TestCase
     public function test_passenger_cannot_accept_an_old_offer_if_driver_vehicle_is_incomplete(): void
     {
         $driver = User::factory()->create(['role' => 'driver']);
+        $this->submitLicense($driver);
         $driver->driverSettings()->create($this->vehicleData() + [
             'is_available' => true, 'current_latitude' => -13.517,
             'current_longitude' => -71.978, 'location_updated_at' => now(),

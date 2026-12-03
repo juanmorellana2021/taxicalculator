@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Support\LegalDocuments;
 use App\Support\AccountRole;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -61,6 +62,9 @@ class GoogleAuthController extends Controller
                 $user->email_verified_at = now(); // Auto-verify email from Google
                 $user->role = $signupRole;
                 $user->save();
+                if (LegalDocuments::enabled()) {
+                    LegalDocuments::record($user);
+                }
             } else {
                 // Update name and mark email as verified if it wasn't already
                 $user->update([

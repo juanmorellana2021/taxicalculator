@@ -144,6 +144,28 @@ class User extends Authenticatable implements MustVerifyEmailContract
         return $this->hasMany(DriverDocument::class);
     }
 
+    public function hasSubmittedLicense(bool $lockForUpdate = false): bool
+    {
+        $query = $this->driverDocuments()->submittedLicense();
+
+        return $lockForUpdate ? $query->lockForUpdate()->first() !== null : $query->exists();
+    }
+
+    public function clientBook(): HasMany
+    {
+        return $this->hasMany(DriverClient::class, 'driver_id');
+    }
+
+    public function driverLinks(): HasMany
+    {
+        return $this->hasMany(DriverClient::class, 'passenger_id');
+    }
+
+    public function legalAcceptances(): HasMany
+    {
+        return $this->hasMany(LegalAcceptance::class);
+    }
+
     public function inboxMessages(): HasMany
     {
         return $this->hasMany(UserMessage::class, 'recipient_id');

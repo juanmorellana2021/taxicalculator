@@ -53,7 +53,7 @@ class NotifyMissingDriverDocuments extends Command
         return collect(DriverDocument::TYPES)
             ->reject(fn (string $type) => $driver->driverDocuments
                 ->where('type', $type)
-                ->whereIn('status', [DriverDocument::STATUS_PENDING, DriverDocument::STATUS_APPROVED])
+                ->whereIn('status', DriverDocument::SUBMITTED_STATUSES)
                 ->isNotEmpty())
             ->map(fn (string $type) => DriverDocument::LABELS[$type])
             ->values()

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\DriverDocument;
 use App\Models\RideOffer;
 use App\Models\RideRequest;
 use App\Models\User;
@@ -38,6 +39,7 @@ class RideOfferFlowTest extends TestCase
             'current_longitude' => -71.9780,
             'location_updated_at' => now(),
         ]);
+        $this->submitLicense($driver);
 
         return $driver;
     }
@@ -94,6 +96,20 @@ class RideOfferFlowTest extends TestCase
             'driver_id' => $driver->id,
             'fare_estimate' => 24,
         ]);
+    }
+
+    public function test_passenger_cannot_accept_an_offer_after_driver_license_is_rejected(): void
+    {
+        $passenger = User::factory()->create(['role' => 'passenger']);
+        $driver = $this->onlineDriver();
+        $ride = $this->createRide($passenger);
+        $offer = $this->driverOffer($driver, $ride, 20)->assertCreated()->json('offer.id');
+        $driver->driverDocuments()->where('type', 'license')->update(['status' => DriverDocument::STATUS_REJECTED]);
+
+        $this->actingAs($passenger)
+            ->postJson("/altoque/api/rides/{$ride->id}/offers/{$offer}/accept")
+            ->assertStatus(409);
+        $this->assertNull($ride->fresh()->driver_id);
     }
 
     public function test_driver_incoming_list_includes_the_live_passenger_offer(): void

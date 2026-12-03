@@ -98,6 +98,69 @@ class AuthFlowTest extends TestCase
         $this->assertSame('Toyota', $driver->fresh()->driverSettings->vehicle_make);
     }
 
+    public function test_driver_registration_collects_account_and_vehicle_on_separate_pages(): void
+    {
+        config()->set('altoque_driver.domain', 'driver.altoquetaxi.test');
+        $host = 'http://driver.altoquetaxi.test';
+        $account = [
+            'name' => 'Test Driver',
+            'email' => 'driver-steps@example.test',
+            'password' => 'SafePassword123',
+            'password_confirmation' => 'SafePassword123',
+        ];
+
+        $this->get($host.'/register')->assertOk()
+            ->assertSee('Paso 1 de 2')->assertDontSee('Tipo de vehículo');
+        $this->get($host.'/register/vehicle')->assertRedirect(route('driver.register'));
+        $this->post($host.'/register/account', [])
+            ->assertSessionHasErrors(['name', 'email', 'password']);
+        $this->post($host.'/register/account', $account)
+            ->assertRedirect(route('driver.register.vehicle'));
+        $this->assertDatabaseMissing('users', ['email' => $account['email']]);
+        $this->assertTrue(Hash::check($account['password'], session('driver_registration.password')));
+        $this->assertNotSame($account['password'], session('driver_registration.password'));
+
+        $this->get($host.'/register/vehicle')->assertOk()
+            ->assertSee('Paso 2 de 2')->assertSee('Tipo de vehículo');
+        $this->post($host.'/register/vehicle', [])
+            ->assertSessionHasErrors(['vehicle_type', 'vehicle_make', 'vehicle_model', 'vehicle_year', 'vehicle_color']);
+        $this->assertDatabaseMissing('users', ['email' => $account['email']]);
+        $this->post($host.'/register/vehicle', $this->vehicleData())
+            ->assertRedirect(route('auth.challenge'))
+            ->assertSessionMissing('driver_registration');
+
+        $driver = User::where('email', $account['email'])->firstOrFail();
+        $this->assertSame('driver', $driver->role);
+        $this->assertTrue(Hash::check($account['password'], $driver->password));
+        $this->assertSame('Toyota', $driver->driverSettings->vehicle_make);
+        $this->assertGuest();
+        $this->post($host.'/auth/code', ['code' => $this->sentCode()])
+            ->assertRedirect(route('altoque.documents'));
+        $this->assertAuthenticatedAs($driver);
+    }
+
+    public function test_driver_registration_rechecks_email_before_creating_account(): void
+    {
+        config()->set('altoque_driver.domain', 'driver.altoquetaxi.test');
+        $host = 'http://driver.altoquetaxi.test';
+        $account = [
+            'name' => 'Test Driver',
+            'email' => 'taken@example.test',
+            'password' => 'SafePassword123',
+            'password_confirmation' => 'SafePassword123',
+        ];
+
+        $this->post($host.'/register/vehicle', $this->vehicleData())
+            ->assertRedirect(route('driver.register'))->assertSessionHasErrors('email');
+        $this->post($host.'/register/account', $account)->assertRedirect(route('driver.register.vehicle'));
+        User::factory()->create(['email' => $account['email']]);
+        $this->post($host.'/register/vehicle', $this->vehicleData())
+            ->assertRedirect(route('driver.register'))
+            ->assertSessionHasErrors('email')
+            ->assertSessionMissing('driver_registration');
+        $this->assertDatabaseCount('users', 1);
+    }
+
     public function test_code_cannot_be_used_without_its_pending_session(): void
     {
         $user = User::factory()->create(['password' => 'SafePassword123']);

@@ -36,6 +36,7 @@ class RideRequestFlowTest extends TestCase
             'current_longitude' => -71.9780,
             'location_updated_at' => now(),
         ]);
+        $this->submitLicense($driver);
 
         return $driver;
     }

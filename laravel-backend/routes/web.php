@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\DriverDocumentReviewController as AdminDriverDocu
 use App\Http\Controllers\Admin\FareController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\DriverAvailabilityController;
+use App\Http\Controllers\DriverClientController;
 use App\Http\Controllers\DriverDocumentController;
 use App\Http\Controllers\DriverVehicleController;
 use App\Http\Controllers\FriendController;
@@ -15,6 +16,7 @@ use App\Http\Controllers\FareQuoteController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CircuitController;
 use App\Http\Controllers\GoogleAuthController;
+use App\Http\Controllers\LegalController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\PasswordChallengeController;
 use App\Http\Controllers\PasswordResetController;
@@ -61,6 +63,9 @@ if (config('altoque_driver.domain')) {
             Route::post('/login', [AuthController::class, 'passwordLogin'])->middleware('throttle:6,1,auth-password-login')->name('login.store');
             Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
             Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:6,1,auth-register')->name('register.store');
+            Route::post('/register/account', [AuthController::class, 'startDriverRegistration'])->middleware('throttle:6,1,auth-register')->name('register.account');
+            Route::get('/register/vehicle', [AuthController::class, 'showDriverVehicle'])->name('register.vehicle');
+            Route::post('/register/vehicle', [AuthController::class, 'completeDriverRegistration'])->middleware('throttle:6,1,auth-register')->name('register.vehicle.store');
             Route::get('/auth/google/redirect', [GoogleAuthController::class, 'redirectToGoogle'])->name('auth.google.redirect');
             Route::get('/auth/google/callback', [GoogleAuthController::class, 'handleGoogleCallback'])->name('auth.google.callback');
         });
@@ -69,6 +74,13 @@ if (config('altoque_driver.domain')) {
 
 Route::get('/', function () {
     return redirect()->route('altoque');
+});
+
+Route::get('/terminos', [LegalController::class, 'terms'])->name('legal.terms');
+Route::get('/privacidad', [LegalController::class, 'privacy'])->name('legal.privacy');
+Route::middleware('auth:web')->controller(LegalController::class)->group(function () {
+    Route::get('/acuerdos', 'show')->name('legal.acceptance');
+    Route::post('/acuerdos', 'accept')->name('legal.accept');
 });
 
 Route::middleware('guest')->controller(AuthController::class)->group(function () {
@@ -124,6 +136,18 @@ Route::get('/altoque/modo', [AccountModeController::class, 'choose'])
 Route::middleware('auth:web')->controller(DriverVehicleController::class)->group(function () {
     Route::get('/altoque/vehiculo', 'edit')->name('altoque.vehicle.edit');
     Route::put('/altoque/vehiculo', 'update')->name('altoque.vehicle.update');
+});
+
+Route::middleware('auth:web')->controller(DriverClientController::class)->group(function () {
+    Route::get('/altoque/libro', 'book')->name('altoque.book');
+    Route::post('/altoque/libro', 'store')->name('altoque.book.store');
+    Route::post('/altoque/libro/transferir', 'transfer')->name('altoque.book.transfer');
+    Route::post('/altoque/libro/transferencias/{transfer}/{decision}', 'respondTransfer')->name('altoque.book.transfer.respond');
+    Route::post('/altoque/libro/{client}/viaje', 'sendRide')->name('altoque.book.ride');
+    Route::patch('/altoque/libro/{client}', 'update')->name('altoque.book.update');
+    Route::delete('/altoque/libro/{client}', 'destroy')->name('altoque.book.destroy');
+    Route::get('/altoque/mis-conductores', 'drivers')->name('altoque.drivers');
+    Route::post('/altoque/mis-conductores/{client}/{decision}', 'respond')->name('altoque.drivers.respond');
 });
 
 // Driver document upload has its own page, separate from the map and account menu.

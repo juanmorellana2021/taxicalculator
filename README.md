@@ -2,6 +2,8 @@
 
 A simple driver-focused fare calculator for Cusco built with Bootstrap and vanilla JavaScript.
 
+For an overview of the applications, features, routes, source files, and tests, see the [project map](PROJECT_MAP.md).
+
 ## Features
 - Cusco trip planner with pickup and destination search
 - live current-location pickup while the app is open, with manual pickup override
@@ -32,6 +34,12 @@ The admin portal's Tarifas page controls suggested fares for new ride requests. 
 Signed-in drivers' calculator rates, users' day/night theme, and Circuit level-notice state are stored in their accounts. A driver's first sign-in imports valid legacy rates from that browser if no account rates exist. Drivers can keep their meter rates or adopt changed base/per-km recommendations when prompted on a later page load. Guests' theme remains browser-local; transient friend-invitation state remains device-local.
 
 Drivers provide their vehicle type, make, model, year, and color at registration or under **Mi vehículo** after Google sign-in. Existing drivers must complete these details before going available or accepting new rides; trips already underway can continue. Admins can view the details, and they are shown to the passenger only after a driver is assigned.
+
+## Legal acceptance
+
+Legal acceptance is disabled by default. The draft Spanish terms and privacy notice live in `laravel-backend/resources/legal/` and **must be reviewed by a lawyer for Peru and the USA** before enabling. Edit the text, then bump `LEGAL_DOCUMENT_VERSION` (changing text or version asks users to accept again; the database keeps the accepted texts, fingerprint, and timestamp).
+
+Rollout: run the migration, set `LEGAL_ACCEPTANCE_ENABLED=true` (new accounts must tick the terms checkbox, including the driver vehicle step; Google signups accept by continuing), refresh cached routes, Existing users then see a pop-up in the app with the documents and a single "Acepto" button. By default they are not otherwise blocked; set `LEGAL_ACCEPTANCE_ENFORCED=true` to block app access until they accept. Public pages: `/terminos` and `/privacidad`.
 
 ## Migration plan
 The taxi calculator is moving from the legacy PHP app to AlToque, a Laravel app. Hostnames, server addresses, filesystem paths, database names, backups, and credentials are managed privately and are intentionally not stored in this repository.

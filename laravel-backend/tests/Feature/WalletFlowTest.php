@@ -53,6 +53,7 @@ class WalletFlowTest extends TestCase
             'current_longitude' => -71.978,
             'location_updated_at' => now(),
         ]);
+        $this->submitLicense($driver);
 
         return $driver;
     }

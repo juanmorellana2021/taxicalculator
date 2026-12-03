@@ -1,0 +1,38 @@
+BORRADOR PENDIENTE DE REVISIÓN LEGAL. Debe ser revisado por un abogado según la normativa de Perú (Ley 29733 de Protección de Datos Personales) y de Estados Unidos (incluidas leyes estatales como la CCPA de California) antes del lanzamiento.
+
+AVISO DE PRIVACIDAD DE ALTOQUE
+
+1. Responsable
+AlToque es responsable del tratamiento de los datos descritos aquí. Contacto de privacidad: [PENDIENTE: correo].
+
+2. Datos que recopilamos
+- Cuenta: nombre, correo electrónico, contraseña (almacenada cifrada) y rol (pasajero o conductor).
+- Conductores: datos del vehículo (marca, modelo, color, placa, etc.) y documentos como la licencia de conducir y otros que se soliciten.
+- Ubicación: tu ubicación aproximada o precisa mientras usas la app para pedir viajes, mostrar conductores cercanos y completar viajes.
+- Viajes y mensajes: origen, destino, tarifa, estado del viaje y mensajes dentro de la app.
+- Datos técnicos: dirección IP, dispositivo y registros de seguridad.
+- Si inicias sesión con Google, recibimos tu nombre y correo.
+
+3. Para qué los usamos
+Crear y proteger tu cuenta, conectar pasajeros y conductores, calcular tarifas y pagos, verificar documentos de conductores, prevenir fraude, dar soporte y cumplir obligaciones legales.
+
+4. Con quién los compartimos
+- Con el otro participante de un viaje (por ejemplo, nombre, vehículo y ubicación durante el viaje).
+- Con proveedores que nos ayudan a operar (correo, alojamiento, mapas), solo con lo necesario.
+- Con autoridades cuando la ley lo exija.
+No vendemos tus datos personales.
+
+5. Conservación
+Guardamos los datos mientras tu cuenta esté activa y el tiempo necesario para obligaciones legales, seguridad y resolución de disputas. Los documentos se conservan solo lo necesario para verificar al conductor.
+
+6. Tus derechos
+Puedes solicitar acceso, corrección, eliminación u oposición al tratamiento de tus datos, y retirar tu consentimiento, escribiendo al contacto de privacidad. Si resides en un estado de EE. UU. con ley de privacidad, también tienes los derechos que esa ley establezca.
+
+7. Seguridad
+Aplicamos medidas técnicas y organizativas razonables, pero ningún sistema es completamente seguro.
+
+8. Menores
+AlToque no está dirigida a menores de 18 años.
+
+9. Cambios
+Si cambiamos este aviso te lo notificaremos y, cuando corresponda, te pediremos aceptar la nueva versión.

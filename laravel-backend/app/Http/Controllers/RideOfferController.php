@@ -281,6 +281,10 @@ class RideOfferController extends Controller
     {
         $settings = $driver->driverSettings()->first();
 
+        if ($record->referrer_id === $driver->id) {
+            return 'Este viaje es para otros conductores de la red.';
+        }
+
         if (!$settings?->is_available) {
             return 'Activa tu disponibilidad para ofertar.';
         }
@@ -310,6 +314,9 @@ class RideOfferController extends Controller
         $settings = $driver->driverSettings()->first();
         if (!$settings?->hasVehicleDetails()) {
             return 'El conductor debe completar los datos de su vehículo.';
+        }
+        if (!$driver->hasSubmittedLicense(true)) {
+            return 'El conductor debe subir su licencia de conducir.';
         }
         if (!$settings?->is_available) {
             return 'El conductor ya no está disponible.';

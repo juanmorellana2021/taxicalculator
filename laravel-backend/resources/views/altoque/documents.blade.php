@@ -16,7 +16,8 @@
       <div class="card shadow-sm border-0">
         <div class="card-body p-4">
           <h1 class="h4 mb-1">Mis documentos</h1>
-          <p class="small text-muted mb-3">Sube tu DNI y tu licencia de conducir. Tienes plazo hasta <strong id="driverDocumentsDue">—</strong>.</p>
+          <p class="small text-muted mb-3">Sube tu licencia de conducir para estar disponible y aceptar viajes. Tras enviarla, quedará pendiente de revisión.</p>
+          <p class="small text-muted mb-3">Sube también tu DNI. Tienes plazo hasta <strong id="driverDocumentsDue">—</strong>.</p>
 
           <ul id="driverDocumentsList" class="list-unstyled small mb-4" aria-live="polite"></ul>
 
@@ -24,8 +25,8 @@
             <div class="mb-2">
               <label for="driverDocumentType" class="form-label small mb-1">Tipo de documento</label>
               <select id="driverDocumentType" class="form-select">
-                <option value="dni">DNI</option>
                 <option value="license">Licencia de conducir</option>
+                <option value="dni">DNI</option>
               </select>
             </div>
             <div class="mb-3">

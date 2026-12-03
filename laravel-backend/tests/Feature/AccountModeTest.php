@@ -220,7 +220,8 @@ class AccountModeTest extends TestCase
     {
         $this->get(self::DRIVER_HOST.'/register')
             ->assertOk()
-            ->assertSee('Registra tu cuenta de conductor.');
+            ->assertSee('Paso 1 de 2')
+            ->assertSee('cuenta de conductor.');
     }
 
     public function test_driver_host_registration_creates_driver_with_settings(): void

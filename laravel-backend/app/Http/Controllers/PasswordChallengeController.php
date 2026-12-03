@@ -123,6 +123,10 @@ class PasswordChallengeController extends Controller
 
         AccountRole::assign($user, $pending['role']);
 
+        if ($user->role === 'driver' && !$user->hasSubmittedLicense()) {
+            return redirect()->route('altoque.documents');
+        }
+
         return redirect()->intended(route('altoque'));
     }
 }

@@ -15,11 +15,12 @@ class DriverAvailabilityController extends Controller
     public function status(Request $request): JsonResponse
     {
         $settings = $this->driverSettings($request);
-        $canShareActiveRide = $settings->is_available && !$settings->hasVehicleDetails()
+        $eligible = $settings->hasVehicleDetails() && $request->user()->hasSubmittedLicense();
+        $canShareActiveRide = $settings->is_available && !$eligible
             && $request->user()->driverRideRequests()->whereIn('status', ['accepted', 'in_progress'])->exists();
 
         return response()->json([
-            'is_available' => $settings->is_available && ($settings->hasVehicleDetails() || $canShareActiveRide),
+            'is_available' => $settings->is_available && ($eligible || $canShareActiveRide),
             'location_updated_at' => $settings->location_updated_at,
         ]);
     }
@@ -39,6 +40,13 @@ class DriverAvailabilityController extends Controller
                 return response()->json([
                     'success' => false,
                     'message' => 'Completa los datos de tu vehículo para estar disponible.',
+                ], 422);
+            }
+            if (!$request->user()->hasSubmittedLicense()
+                && !$request->user()->driverRideRequests()->whereIn('status', ['accepted', 'in_progress'])->exists()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Sube tu licencia de conducir para estar disponible.',
                 ], 422);
             }
             if (!isset($data['latitude'], $data['longitude'])) {
@@ -83,6 +91,10 @@ class DriverAvailabilityController extends Controller
         if (!$settings->is_available) {
             return response()->json(['success' => false, 'message' => 'Activa la disponibilidad primero.'], 409);
         }
+        if (!$request->user()->hasSubmittedLicense()
+            && !$request->user()->driverRideRequests()->whereIn('status', ['accepted', 'in_progress'])->exists()) {
+            return response()->json(['success' => false, 'message' => 'Sube tu licencia de conducir para estar disponible.'], 409);
+        }
 
         $settings->forceFill([
             'current_latitude' => $data['latitude'],
@@ -116,7 +128,8 @@ class DriverAvailabilityController extends Controller
             ->where('location_updated_at', '>=', Carbon::now()->subSeconds(self::LOCATION_FRESHNESS_SECONDS))
             ->whereBetween('current_latitude', [$latitude - $latitudeDelta, $latitude + $latitudeDelta])
             ->whereBetween('current_longitude', [$longitude - $longitudeDelta, $longitude + $longitudeDelta])
-            ->whereHas('user', fn ($query) => $query->where('role', 'driver'))
+            ->whereHas('user', fn ($query) => $query->where('role', 'driver')
+                ->whereHas('driverDocuments', fn ($documents) => $documents->submittedLicense()))
             ->limit(50)
             ->get(['current_latitude', 'current_longitude']);
 

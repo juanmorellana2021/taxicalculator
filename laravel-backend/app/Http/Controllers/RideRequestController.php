@@ -105,6 +105,7 @@ class RideRequestController extends Controller
         $settings = $driver->driverSettings()->first();
         if (!$settings?->is_available
             || !$settings->hasVehicleDetails()
+            || !$driver->hasSubmittedLicense()
             || !$settings->current_latitude
             || !$settings->current_longitude
             || !$settings->location_updated_at
@@ -119,6 +120,7 @@ class RideRequestController extends Controller
 
         $rides = RideRequest::query()
             ->where('status', 'requested')
+            ->where(fn ($query) => $query->whereNull('referrer_id')->orWhere('referrer_id', '!=', $driver->id))
             ->whereBetween('pickup_latitude', [$driverLatitude - $latitudeDelta, $driverLatitude + $latitudeDelta])
             ->whereBetween('pickup_longitude', [$driverLongitude - $longitudeDelta, $driverLongitude + $longitudeDelta])
             ->latest()
@@ -147,6 +149,7 @@ class RideRequestController extends Controller
     {
         $driver = $request->user();
         abort_unless($driver->role === 'driver', 403);
+        abort_if(RideRequest::query()->whereKey($ride)->where('referrer_id', $driver->id)->exists(), 403, 'Este viaje es para otros conductores de la red.');
         $settings = $driver->driverSettings()->firstOrFail();
         abort_unless($settings->hasVehicleDetails(), 409, 'Completa los datos de tu vehículo antes de aceptar viajes.');
         abort_unless($settings->is_available, 409, 'Activa tu disponibilidad para aceptar viajes.');
@@ -157,6 +160,9 @@ class RideRequestController extends Controller
             if (!$record || $record->status !== 'requested') {
                 return null;
             }
+            abort_if($record->referrer_id === $driver->id, 403, 'Este viaje es para otros conductores de la red.');
+
+            abort_unless($driver->hasSubmittedLicense(true), 409, 'Sube tu licencia de conducir antes de aceptar viajes.');
 
             $driverBoard = $driver->circuitProfile()->where('is_enabled', true)->value('selected_board');
 
@@ -354,7 +360,14 @@ class RideRequestController extends Controller
                 $fare = round((float) $record->fare_estimate, 2);
                 $commissionPercent = $user->commissionFreeUntil() ? 0.0 : (float) config('altoque_wallet.commission_percent');
                 $commission = round($fare * $commissionPercent / 100, 2);
-                $updates += ['commission_amount' => $commission, 'driver_net_amount' => round($fare - $commission, 2)];
+                $referral = $record->referrer_id && $record->referrer_id !== $record->driver_id
+                    ? round($fare * (float) config('altoque_wallet.referral_commission_percent') / 100, 2)
+                    : 0.0;
+                $updates += [
+                    'commission_amount' => $commission,
+                    'referral_commission_amount' => $referral,
+                    'driver_net_amount' => round($fare - $commission - $referral, 2),
+                ];
             }
             $record->update($updates);
 

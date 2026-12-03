@@ -24,5 +24,8 @@
   <i class="bi bi-google me-2" aria-hidden="true"></i>Continuar con Google
 </a>
 @if (! $adminPortal)
+  @if (\App\Support\LegalDocuments::enabled())
+    <p class="small text-center mt-2">Antes de continuar con Google, consulta el <a href="{{ route('legal.privacy') }}">aviso de privacidad</a>.</p>
+  @endif
   <p class="small text-center mt-4 mb-0">¿Aún no tienes cuenta? <a href="{{ route($driverPortal ? 'driver.register' : 'register') }}">Crear cuenta</a></p>
 @endif

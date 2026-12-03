@@ -37,6 +37,10 @@ class WalletController extends Controller
             ->selectRaw('COUNT(*) as rides, COALESCE(SUM(fare_estimate), 0) as gross, COALESCE(SUM(commission_amount), 0) as commission, COALESCE(SUM(driver_net_amount), 0) as net')
             ->first();
 
+        $referralEarned = $isDriver
+            ? (float) RideRequest::query()->where('referrer_id', $user->id)->where('status', 'completed')->sum('referral_commission_amount')
+            : 0.0;
+
         $account = $isDriver
             ? DriverPayoutAccount::query()->where('user_id', $user->id)->first()
             : null;
@@ -57,6 +61,7 @@ class WalletController extends Controller
                 'gross' => round((float) $driverTotals->gross, 2),
                 'commission' => round((float) $driverTotals->commission, 2),
                 'net' => round((float) $driverTotals->net, 2),
+                'referral' => round($referralEarned, 2),
             ] : null,
             'payout_account' => $account ? [
                 'holder_name' => $account->holder_name,

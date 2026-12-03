@@ -101,7 +101,9 @@ class AdminAndInboxTest extends TestCase
         ])->assertOk();
 
         $first = DriverDocument::where('user_id', $driver->id)->where('type', 'license')->firstOrFail();
+        $this->assertTrue($driver->hasSubmittedLicense());
         $first->update(['status' => 'rejected', 'rejection_reason' => 'Borroso']);
+        $this->assertFalse($driver->hasSubmittedLicense());
 
         $this->actingAs($driver)->postJson('/altoque/api/driver/documents', [
             'type' => 'license',
@@ -109,6 +111,7 @@ class AdminAndInboxTest extends TestCase
         ])->assertOk();
 
         $second = DriverDocument::where('user_id', $driver->id)->where('type', 'license')->firstOrFail();
+        $this->assertTrue($driver->hasSubmittedLicense());
         $this->assertSame('pending', $second->status);
         $this->assertNull($second->rejection_reason);
         Storage::disk('local')->assertMissing($first->file_path);

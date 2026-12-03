@@ -97,6 +97,9 @@
                     @if (auth()->user()->role === 'driver')
                       <a class="app-menu-link" href="{{ route('altoque.vehicle.edit') }}"><i class="bi bi-car-front" aria-hidden="true"></i><span>Mi vehículo</span></a>
                       <a class="app-menu-link" href="{{ route('altoque.documents') }}"><i class="bi bi-file-earmark-person" aria-hidden="true"></i><span>Mis documentos</span></a>
+                      <a class="app-menu-link" href="{{ route('altoque.book') }}"><i class="bi bi-journal-bookmark" aria-hidden="true"></i><span>Mi libro de clientes</span></a>
+                    @else
+                      <a class="app-menu-link" href="{{ route('altoque.drivers') }}"><i class="bi bi-person-heart" aria-hidden="true"></i><span>Mis conductores</span></a>
                     @endif
                   @endauth
                   @auth
@@ -354,6 +357,18 @@
           <div class="alert alert-warning mx-2 mt-2 mb-0" role="status">
             Completa los datos de tu vehículo para estar disponible y recibir viajes.
             <a href="{{ route('altoque.vehicle.edit') }}" class="alert-link">Completar vehículo</a>
+          </div>
+        @endif
+        @if ($driverView && ! auth()->user()->hasSubmittedLicense())
+          <div class="alert alert-warning mx-2 mt-2 mb-0" role="status">
+            Sube tu licencia de conducir para estar disponible y aceptar nuevos viajes.
+            <a href="{{ route('altoque.documents') }}" class="alert-link">Subir licencia</a>
+          </div>
+        @endif
+        @if (auth()->check() && ! $driverView && ($pendingDriverRequests = auth()->user()->driverLinks()->where('status', 'pending')->count()) > 0)
+          <div class="alert alert-info mx-2 mt-2 mb-0" role="status">
+            Tienes {{ $pendingDriverRequests }} solicitud(es) de conductores que quieren agregarte a su libro.
+            <a href="{{ route('altoque.drivers') }}" class="alert-link">Revisar</a>
           </div>
         @endif
         <button id="showTopBarBtn" class="show-topbar-btn" type="button" aria-label="Mostrar menú de cuenta" aria-controls="topBar">
@@ -768,5 +783,6 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
     <script src="{{ asset('altoque-assets/script.js') }}?v=vehicle-76"></script>
+@include('altoque.legal-modal')
   </body>
 </html>
